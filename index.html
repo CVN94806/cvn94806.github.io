@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Prompt Studio</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b26; --panel2:#1c2331; --line:#2a3244;
+    --text:#e8edf5; --muted:#8b97ab; --accent:#6c8cff; --accent2:#9b6cff;
+    --good:#3fd68f; --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1a2340 0%, var(--bg) 55%);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh; line-height:1.55;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 18px 60px;}
+  header{display:flex; align-items:center; gap:12px; margin-bottom:22px;}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;}
+  h1{font-size:22px; letter-spacing:.2px;}
+  .sub{color:var(--muted); font-size:13px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px;}
+  .step{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .badge{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .step h2{font-size:15px; font-weight:650;}
+  label{display:block; font-size:12px; color:var(--muted); margin:12px 0 5px; font-weight:600; letter-spacing:.3px; text-transform:uppercase;}
+  input[type=text], textarea, select{
+    width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:10px 12px; font-size:14px; font-family:inherit; outline:none;
+  }
+  textarea{resize:vertical; min-height:74px;}
+  input:focus, textarea:focus, select:focus{border-color:var(--accent);}
+  select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%); background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%; background-size:5px 5px; background-repeat:no-repeat;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  @media(max-width:520px){.row2{grid-template-columns:1fr;}}
+  .preview{background:#10151f; border:1px solid var(--line); border-radius:10px; padding:14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; white-space:pre-wrap; max-height:320px; overflow:auto; color:#c9d4e8;}
+  .checks{margin:12px 0 0; font-size:12.5px; color:var(--muted);}
+  .checks b{color:var(--good); font-weight:600;}
+  .checks span{color:#f6b06a; font-weight:600;}
+  .btn{display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; border-radius:10px; padding:11px 16px; font-size:14px; font-weight:650; font-family:inherit; transition:transform .06s ease, opacity .15s;}
+  .btn:active{transform:translateY(1px);}
+  .primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; width:100%; justify-content:center; margin-top:16px; font-size:15px; padding:13px;}
+  .ghost{background:var(--panel2); color:var(--text); border:1px solid var(--line);}
+  .mini{padding:6px 10px; font-size:12px; border-radius:8px; font-weight:600;}
+  .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  .lib{margin-top:0;}
+  .lib ul{list-style:none; margin-top:10px; display:flex; flex-direction:column; gap:8px;}
+  .lib li{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; align-items:center; gap:10px;}
+  .lib .t{flex:1; min-width:0;}
+  .lib .name{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .lib .meta{font-size:11.5px; color:var(--muted);}
+  .empty{color:var(--muted); font-size:13px; padding:8px 0;}
+  .toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); background:#223055; color:#fff; padding:10px 18px; border-radius:10px; font-size:13.5px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:9;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .foot{margin-top:26px; color:var(--muted); font-size:12px; text-align:center;}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">S</div>
+    <div>
+      <h1>Super Prompt Studio</h1>
+      <div class="sub">Build the instructions before the conversation starts. Works offline, nothing leaves your browser.</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <div class="step"><div class="badge">1</div><h2>What should the AI do?</h2></div>
+        <label for="goal">Goal</label>
+        <textarea id="goal" placeholder="e.g. Write a 20-page ebook on container gardening for beginners"></textarea>
+        <div class="row2">
+          <div>
+            <label for="category">Task category</label>
+            <select id="category"></select>
+          </div>
+          <div>
+            <label for="audience">Audience (optional)</label>
+            <input type="text" id="audience" placeholder="e.g. first-time homeowners">
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="step"><div class="badge">2</div><h2>Shape the output</h2></div>
+        <label for="format">Output format</label>
+        <select id="format"></select>
+        <div class="row2" style="margin-top:2px;">
+          <div>
+            <label for="tone">Tone</label>
+            <select id="tone">
+              <option>Professional and clear</option>
+              <option>Friendly and conversational</option>
+              <option>Persuasive</option>
+              <option>Authoritative</option>
+              <option>Playful</option>
+              <option>Neutral / no particular tone</option>
+            </select>
+          </div>
+          <div>
+            <label for="length">Length</label>
+            <select id="length">
+              <option>Short</option>
+              <option>Medium</option>
+              <option>Long / comprehensive</option>
+              <option>No fixed length, as needed</option>
+            </select>
+          </div>
+        </div>
+        <label for="material">Existing material to include (optional)</label>
+        <textarea id="material" placeholder="Paste notes, an outline, brand copy, data, anything the AI should work from"></textarea>
+        <label for="include">Must include (one per line, optional)</label>
+        <textarea id="include" style="min-height:56px;" placeholder="A chapter on tools&#10;A 30-day action plan"></textarea>
+        <label for="avoid">Avoid (optional)</label>
+        <input type="text" id="avoid" placeholder="Jargon, pricing claims, competitor names...">
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="step"><div class="badge">3</div><h2>Your super prompt</h2></div>
+        <div class="preview" id="preview">Answer step 1 and your prompt builds here live.</div>
+        <div class="checks" id="checks"></div>
+        <div class="actions">
+          <button class="btn primary" id="gen">Create my prompt</button>
+        </div>
+        <div class="actions" id="doneActions" style="display:none;">
+          <button class="btn ghost mini" id="copy">Copy prompt</button>
+          <button class="btn ghost mini" id="download">Download .txt</button>
+          <button class="btn ghost mini" id="save">Save to library</button>
+          <button class="btn ghost mini" id="reset">Start over</button>
+        </div>
+        <div class="hint" style="margin-top:10px;">Copy it into ChatGPT, Claude, Gemini, Grok or any assistant you use.</div>
+      </div>
+
+      <div class="card lib" style="margin-top:16px;">
+        <div class="step"><div class="badge">★</div><h2>Saved prompts <span class="sub">(saved in this browser)</span></h2></div>
+        <div id="libBody" class="empty">Nothing saved yet. Prompts you save stay here between sessions.</div>
+        <ul id="libList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Super Prompt Studio · runs entirely in your browser · no API key, no login, no AI calls</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = {
+  "Writing & editing": ["Ebook","Report","Book / manuscript","Workbook","Guide / how-to","Checklist","Newsletter","Article / blog post","Script (video / podcast)","Edit or improve existing text"],
+  "Promotions & marketing": ["Sales letter","Email sequence","Ad copy","Social media posts","Launch campaign plan","Landing page copy"],
+  "Research & decisions": ["Market research summary","Product / service comparison","Evidence review with sources","Advice from my criteria"],
+  "Plans & operations": ["Launch plan","Content calendar","Project checklist","Schedule / timeline","Business decision brief"],
+  "Courses & teaching": ["Course outline","Lesson plan","Training guide","Exercises & quizzes","Learning materials pack"],
+  "Web tools & apps": ["Simple web app / tool","Calculator or planner","Landing page (HTML)","Interactive worksheet"],
+  "Spreadsheets & data": ["Spreadsheet formulas","Data analysis","Table or chart plan","Business report from my data"],
+  "Graphics & design": ["Cover / promotional image brief","Image-generation prompts","Storyboard","Design spec"],
+  "Email & communication": ["Email reply or outreach","Proposal","Meeting agenda / summary","Announcement"],
+  "Coding & automation": ["Script or code task","Workflow automation","Bug fix / refactor","Technical spec"],
+  "Other (describe it)": ["A different format"]
+};
+
+const ROLE = {
+  "Writing & editing":"professional writer and editor",
+  "Promotions & marketing":"senior direct-response marketer",
+  "Research & decisions":"rigorous research analyst",
+  "Plans & operations":"experienced operations planner",
+  "Courses & teaching":"instructional designer",
+  "Web tools & apps":"senior front-end developer",
+  "Spreadsheets & data":"data analyst",
+  "Graphics & design":"art director",
+  "Email & communication":"professional communications specialist",
+  "Coding & automation":"senior software engineer",
+  "Other (describe it)":"capable generalist assistant"
+};
+
+ const $ = id => document.getElementById(id);
+const catSel=$("category"), fmtSel=$("format");
+Object.keys(CATEGORIES).forEach(c=>{const o=document.createElement("option");o.textContent=c;catSel.appendChild(o);});
+function fillFormats(){fmtSel.innerHTML="";(CATEGORIES[catSel.value]||["A different format"]).forEach(f=>{const o=document.createElement("option");o.textContent=f;fmtSel.appendChild(o);});fmtSel.selectedIndex=0;if(catSel.value==="Other (describe it)")fmtSel.value="Custom format (described below)";}
+fillFormats();
+catSel.selectedIndex=0;
+catSel.addEventListener("change",fillFormats);
+
+function inclList(){return $("include").value.split("\n").map(s=>s.trim()).filter(Boolean);}
+function materialShort(){const m=$("material").value.trim();return m? (m.length>400? m.slice(0,400)+"…" : m):"";}
+
+function buildPrompt(){
+  const goal=$("goal").value.trim(), cat=catSel.value, aud=$("audience").value.trim(),
+        fmt=fmtSel.value, tone=$("tone").value, len=$("length").value,
+        mat=materialShort(), inc=inclList(), avoid=$("avoid").value.trim();
+  const L=[];
+  L.push("You are a "+(ROLE[cat]||"capable generalist assistant")+".");
+  L.push("");
+  L.push("TASK");
+  L.push(goal||"(describe your goal)");
+  if(aud){L.push("");L.push("AUDIENCE");L.push(aud);}
+  L.push("");
+  L.push("OUTPUT");
+  L.push("Format: "+fmt+(fmt==="Custom format (described below)"?" (see notes)":""));
+  L.push("Length: "+len);
+  L.push("Tone: "+tone);
+  if(inc.length){L.push("");L.push("MUST INCLUDE");inc.forEach(i=>L.push("- "+i));}
+  if(avoid){L.push("");L.push("AVOID");L.push(avoid);}
+  if(mat){L.push("");L.push("SOURCE MATERIAL (work from this)");L.push(mat);}
+  L.push("");
+  L.push("HOW TO WORK");
+  L.push("- Deliver the finished "+(fmt||"output")+" first, ready to use, then offer follow-ups at the end.");
+  L.push("- If an essential detail is missing, ask up to 3 focused questions before starting; otherwise choose sensible defaults and state the choices you made.");
+  L.push("- Structure the output with clear headings; use tables where a table beats prose.");
+  L.push("- No filler, no restating this brief back to me.");
+  return L.join("\n");
+}
+
+function updateLive(){
+  const ready = $("goal").value.trim().length>0;
+  $("preview").textContent = buildPrompt();
+  const bits=[];
+  bits.push((ready?"✓":"·")+" goal");
+  bits.push((catSel.value?"✓":"·")+" category");
+  bits.push((fmtSel.value?"✓":"·")+" format");
+  bits.push(($("audience").value.trim()?"✓":"·")+" audience");
+  bits.push((inclList().length?"✓":"·")+" must-include");
+  bits.push((materialShort()?"✓":"·")+" source material");
+  $("checks").innerHTML="Included: "+bits.map(b=>b.startsWith("✓")?"<b>"+b+"</b>":"<span>"+b+"</span>").join(" · ");
+}
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);}
+
+function saveState(){
+  const d={};["goal","audience","material","include","avoid","tone","length"].forEach(k=>d[k]=$(k).value);
+  d.category=catSel.value;d.format=fmtSel.value;
+  try{localStorage.setItem("sps_draft",JSON.stringify(d));}catch(e){}
+}
+function loadState(){
+  try{
+    const d=JSON.parse(localStorage.getItem("sps_draft")||"null");if(!d)return;
+    ["goal","audience","material","include","avoid","tone","length"].forEach(k=>{if(d[k]!=null)$(k).value=d[k];});
+    if(d.category){catSel.value=d.category;fillFormats();}
+    if(d.format)fmtSel.value=d.format;
+  }catch(e){}
+}
+
+let lastPrompt="";
+$("gen").addEventListener("click",()=>{
+  lastPrompt=buildPrompt();saveState();
+  $("preview").textContent=lastPrompt;
+  $("doneActions").style.display="flex";
+  if(!$("goal").value.trim()){toast("Add a goal in step 1 first");return;}
+  toast("Prompt ready. Copy, download, or save it.");
+});
+$("copy").addEventListener("click",async()=>{
+  const t=lastPrompt||$("preview").textContent;
+  try{await navigator.clipboard.writeText(t);toast("Copied to clipboard");}
+  catch(e){const r=document.createRange();r.selectNodeContents($("preview"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Select and copy from the preview");}
+});
+$("download").addEventListener("click",()=>{
+  const blob=new Blob([lastPrompt||$("preview").textContent],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="super-prompt-"+new Date().toISOString().slice(0,10)+".txt";a.click();
+  toast("Downloaded");
+});
+$("save").addEventListener("click",()=>{
+  const t=lastPrompt||$("preview").textContent;if(!$("goal").value.trim()){toast("Add a goal first");return;}
+  const lib=JSON.parse(localStorage.getItem("sps_lib")||"[]");
+  lib.unshift({id:Date.now(),title:$("goal").value.trim().slice(0,60),category:catSel.value,date:new Date().toLocaleDateString(),text:t});
+  try{localStorage.setItem("sps_lib",JSON.stringify(lib));renderLib();toast("Saved to your library");}catch(e){toast("Couldn't save (storage full)");}
+});
+$("reset").addEventListener("click",()=>{
+  ["goal","audience","material","include","avoid"].forEach(k=>$(k).value="");
+  updateLive();$("doneActions").style.display="none";saveState();toast("Cleared");
+});
+
+function renderLib(){
+  const lib=JSON.parse(localStorage.getItem("sps_lib")||"[]");
+  const ul=$("libList");ul.innerHTML="";
+  $("libBody").style.display=lib.length?"none":"block";
+  lib.forEach(p=>{
+    const li=document.createElement("li");
+    const t=document.createElement("div");t.className="t";
+    t.innerHTML='<div class="name"></div><div class="meta"></div>';
+    t.querySelector(".name").textContent=p.title;
+    t.querySelector(".meta").textContent=p.category+" · "+p.date;
+    li.appendChild(t);
+    const load=document.createElement("button");load.className="btn ghost mini";load.textContent="Load";
+    load.onclick=()=>{lastPrompt=p.text;$("preview").textContent=p.text;$("doneActions").style.display="flex";toast("Loaded into step 3");};
+    li.appendChild(load);
+    const cp=document.createElement("button");cp.className="btn ghost mini";cp.textContent="Copy";
+    cp.onclick=()=>{navigator.clipboard.writeText(p.text).then(()=>toast("Copied"),()=>toast("Copy failed"))};
+    li.appendChild(cp);
+    const del=document.createElement("button");del.className="btn ghost mini";del.textContent="Delete";
+    del.onclick=()=>{const n=JSON.parse(localStorage.getItem("sps_lib")||"[]").filter(x=>x.id!==p.id);localStorage.setItem("sps_lib",JSON.stringify(n));renderLib();};
+    li.appendChild(del);
+    ul.appendChild(li);
+  });
+}
+
+document.querySelectorAll("input,textarea,select").forEach(el=>el.addEventListener("input",()=>{updateLive();saveState();}));
+loadState();updateLive();renderLib();
+</script>
+</body>
+</html>
