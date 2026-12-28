@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short Reads Studio</title>
+<style>
+:root{--bg:#0d0f1a;--card:#161a2e;--card2:#1c2140;--line:#2a3055;--txt:#e8eaf6;--dim:#9aa3c7;--acc:#ffb547;--acc2:#7c5cff;--ok:#4ade80;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;padding-bottom:90px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{text-align:center;padding:28px 12px 8px}
+h1{font-size:1.7em;background:linear-gradient(90deg,var(--acc),#ff8a5c,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--dim);margin-top:6px;font-size:.95em}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:18px 0 6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.stepnum{color:var(--dim);font-size:.85em;text-align:center;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:1.15em;margin-bottom:4px}
+.card p.hint{color:var(--dim);font-size:.9em;margin-bottom:12px}
+label{display:block;font-size:.85em;color:var(--dim);margin:12px 0 4px}
+input[type=text],input[type=url],textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:1em;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+textarea.big{min-height:190px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc2);border-color:var(--acc2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--dim);cursor:pointer;font-size:.9em}
+.chip.on{background:linear-gradient(90deg,var(--acc),#ff8a5c);color:#1a1206;border-color:transparent;font-weight:600}
+.seg{display:flex;gap:8px}
+.seg .chip{flex:1;text-align:center}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--acc),#ff8a5c);color:#1a1206;font-weight:700;border:0;border-radius:10px;padding:13px 18px;font-size:1em;cursor:pointer;width:100%;text-align:center}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(13,15,26,.95);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;backdrop-filter:blur(8px)}
+.nav .btn{width:auto;flex:1}
+.nav .btn:disabled{opacity:.35;cursor:default}
+.copy{color:var(--dim);font-size:.8em}
+.pill{display:inline-block;background:rgba(255,181,71,.15);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:.78em;margin-left:8px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
+.hidden{display:none}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ok);color:#06240f;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.foot{color:var(--dim);font-size:.8em;text-align:center;padding:20px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc);font-size:.9em}
+.example{background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:.85em;color:var(--dim);margin-top:8px}
+@media(max-width:520px){.row{display:block}.row>*{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Short Reads Studio</h1>
+  <div class="tag">Plan, research, and write a complete Kindle Short Read with just two Super Prompts.</div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="stepnum" id="stepnum"></div>
+</header>
+<div class="wrap">
+
+<!-- STEP 0 -->
+<div class="step" data-s="0">
+  <div class="card">
+    <h2>The Short Reads opportunity</h2>
+    <p class="hint">Kindle Short Reads are complete books built for shorter reading bands: roughly 15 minutes up to 2 hours. A focused Short Read promises one reader one clear result (or one satisfying story) and delivers it fully, instead of a 300-page monster.</p>
+    <p class="hint">Two ways a Short Read can earn: <b>royalties</b> on each sale, and <b>Kindle Unlimited page reads</b> when enrolled in KDP Select. Nothing is automatic. It still comes down to picking a real reader, a clear promise, and quality writing. This studio handles the plan and the prompts. You stay the publisher.</p>
+    <details><summary>How this works</summary>
+      <div class="example">Step 1&ndash;3 you make the choices here. Step 4 builds your Research Super Prompt: copy it into ChatGPT, paste your comparable book's listing and reviews, and it returns a research brief. Step 5 you paste that brief back here. Steps 6&ndash;7 build your Manuscript Super Prompt, which creates the outline, waits for your approval, then writes the whole book and delivers a DOCX. Step 8 is your launch checklist.</div>
+    </details>
+  </div>
+</div>
+
+<!-- STEP 1 -->
+<div class="step hidden" data-s="1">
+  <div class="card">
+    <h2>Your project basics</h2>
+    <label>Reading-time band (sets your word target)</label>
+    <div class="chips" id="bands"></div>
+    <div class="example" id="bandinfo"></div>
+    <label>Fiction or nonfiction?</label>
+    <div class="seg" id="ftypes"></div>
+    <label>Genre or subject <span class="copy">(be specific: "cozy culinary mystery", not "fiction")</span></label>
+    <input type="text" id="genre" placeholder="e.g. decluttering for overwhelmed moms">
+    <label>Who is the reader?</label>
+    <input type="text" id="reader" placeholder="e.g. busy parents who want quick wins">
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step hidden" data-s="2">
+  <div class="card">
+    <h2>Your comparable book</h2>
+    <p class="hint">Pick one Amazon book in your niche with real written reviews. It is a reader-experience reference only: you will never copy it. Paste its listing details and a balanced mix of written reviews.</p>
+    <label>Book title + author</label>
+    <input type="text" id="compbook" placeholder="e.g. 'The 5-Minute Declutter' by J. Smith">
+    <label>What reviews say (paste 3&ndash;8 written reviews, good and bad)</label>
+    <textarea id="reviews" class="big" placeholder="Paste the Amazon listing blurb and written reviews here. Include 1- and 2-star ones: they show exactly what to avoid."></textarea>
+    <label>Or upload review evidence (.txt / .md / .csv, 200k max)</label>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn sec" id="filebtn" style="width:auto">Choose file</button>
+      <span class="copy" id="fname"></span>
+    </div>
+    <input type="file" id="materialFile" accept=".txt,.md,.csv" style="display:none">
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step hidden" data-s="3">
+  <div class="card">
+    <h2>Direction choices</h2>
+    <div id="nfblock">
+      <label>The ONE clear problem you solve</label>
+      <input type="text" id="nfproblem" placeholder="e.g. kitchen counters buried by mail and school papers">
+      <label>The ONE promised result by the end</label>
+      <input type="text" id="nfresult" placeholder="e.g. a working 10-minute nightly reset they can do tonight">
+    </div>
+    <div id="fblock" class="hidden">
+      <label>Central conflict in one line</label>
+      <input type="text" id="fconflict" placeholder="e.g. a food blogger inherits a bakery with a secret in the recipe box">
+      <label>How should it end?</label>
+      <div class="chips" id="endings"></div>
+      <label>Point of view</label>
+      <div class="chips" id="povs"></div>
+    </div>
+    <label>Tone</label>
+    <input type="text" id="tone" placeholder="e.g. warm, funny, zero preaching">
+    <label>What to avoid (from the bad reviews)</label>
+    <input type="text" id="avoid" placeholder="e.g. recycled tips, filler, no actual steps">
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step hidden" data-s="4">
+  <div class="card">
+    <h2>Super Prompt #1 <span class="pill">Research</span></h2>
+    <p class="hint">Copy this into a fresh ChatGPT conversation. Answer its questions, paste your comparable book evidence, and it returns a generator-ready research brief.</p>
+    <textarea id="p1out" class="big" readonly></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="copy1">Copy prompt</button>
+      <button class="btn sec" id="dl1">Download .txt</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="step hidden" data-s="5">
+  <div class="card">
+    <h2>Paste your research brief</h2>
+    <p class="hint">When ChatGPT finishes Prompt #1 it hands you a generator-ready brief. Paste the whole thing here.</p>
+    <textarea id="brief" style="min-height:260px" placeholder="Paste the generator-ready research brief from ChatGPT here..."></textarea>
+  </div>
+</div>
+
+<!-- STEP 6 -->
+<div class="step hidden" data-s="6">
+  <div class="card">
+    <h2>Publishing details</h2>
+    <p class="hint">These go into the manuscript file Prompt #2 produces.</p>
+    <div class="row">
+      <div><label>Book title (or leave blank and let AI suggest)</label><input type="text" id="bktitle" placeholder="e.g. The 10-Minute Kitchen Reset"></div>
+      <div><label>Author / pen name on the cover</label><input type="text" id="author" placeholder="e.g. Jamie Reed"></div>
+    </div>
+    <label>Enroll in KDP Select? (page reads vs wider distribution)</label>
+    <div class="seg" id="kdpsel"></div>
+    <label>Chapter count (optional, AI will plan if blank)</label>
+    <input type="text" id="chapters" placeholder="e.g. 7">
+  </div>
+</div>
+
+<!-- STEP 7 -->
+<div class="step hidden" data-s="7">
+  <div class="card">
+    <h2>Super Prompt #2 <span class="pill">Manuscript</span></h2>
+    <p class="hint">Start a fresh ChatGPT conversation, paste this, then paste your brief when asked. It builds the outline first, waits for your approval, then writes the complete book and assembles a DOCX manuscript.</p>
+    <textarea id="p2out" class="big" readonly></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="copy2">Copy prompt</button>
+      <button class="btn sec" id="dl2">Download .txt</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 8 -->
+<div class="step hidden" data-s="8">
+  <div class="card">
+    <h2>Launch checklist</h2>
+    <p class="hint">Tick these off before you hit publish on KDP.</p>
+    <div id="checklist"></div>
+  </div>
+  <div class="card">
+    <h2>Take everything with you</h2>
+    <button class="btn" id="dlall">Download my project (.txt)</button>
+  </div>
+</div>
+
+</div>
+<div class="nav">
+  <button class="btn sec" id="prevb" disabled>Back</button>
+  <button class="btn" id="nextb">Next</button>
+</div>
+<div class="toast" id="toast"></div>
+<div class="foot">Short Reads Studio &middot; works offline &middot; your work stays on this device</div>
+
+<script>
+(function(){
+"use strict";
+var STEPS=9, s=0;
+var BANDS=[
+ {k:"15",n:"15 min",w:"2,500-5,000",p:"1-20 pages",c:"3-5"},
+ {k:"30",n:"30 min",w:"5,500-10,000",p:"21-40 pages",c:"5-7"},
+ {k:"45",n:"45 min",w:"10,500-15,000",p:"41-60 pages",c:"6-9"},
+ {k:"60",n:"1 hour",w:"15,500-20,000",p:"61-80 pages",c:"7-10"},
+ {k:"90",n:"90 min",w:"21,000-30,000",p:"81-120 pages",c:"8-12"},
+ {k:"120",n:"2 hours",w:"30,500-42,500",p:"121-170 pages",c:"10-14"}
+];
+var KEYS=["band","ftype","genre","reader","compbook","reviews","nfproblem","nfresult","fconflict","ending","pov","tone","avoid","brief","bktitle","author","kdp","chapters"];
+var st={};
+try{st=JSON.parse(localStorage.getItem("srs_v1")||"{}")}catch(e){st={}}
+KEYS.forEach(function(k){if(!(k in st))st[k]=""});
+function save(){try{localStorage.setItem("srs_v1",JSON.stringify(st))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1800)}
+function band(){for(var i=0;i<BANDS.length;i++)if(BANDS[i].k===st.band)return BANDS[i];return BANDS[1]}
+function chipRow(el,items,key,extra){el.innerHTML="";items.forEach(function(it){var c=document.createElement("div");c.className="chip"+(st[key]===it?" on":"");c.textContent=it;c.onclick=function(){st[key]=it;save();chipRow(el,items,key,extra);if(extra)extra()};el.appendChild(c)})}
+function buildStatic(){
+ var be=$("bands");be.innerHTML="";
+ BANDS.forEach(function(b){var c=document.createElement("div");c.className="chip"+(st.band===b.k?" on":"");c.textContent=b.n;c.onclick=function(){st.band=b.k;save();buildStatic()};be.appendChild(c)});
+ var b=band();$("bandinfo").textContent="Word target "+b.w+" words ("+b.p+"), typically "+b.c+" chapters plus front and back matter.";
+ chipRow($("ftypes"),["Fiction","Nonfiction"],"ftype",onType);
+ chipRow($("endings"),["Satisfying","Twist","Bittersweet","Feel-good"],"ending");
+ chipRow($("povs"),["First person","Third person limited","Close third"],"pov");
+ chipRow($("kdpsel"),["Yes, KDP Select","No, wide"],"kdp");
+ onType();
+ $("checklist").innerHTML="";
+ ["Download the DOCX and open it: read the whole thing before you publish.","Title + subtitle promise the exact result the book delivers.","Cover made for the genre (1600x2560, KDP cover tool or a designer).","Price and royalty picked; 70% tier is $2.99-$9.99.","KDP Select chosen on purpose: page reads need exclusivity.","7 keyword slots and 3 categories filled with reader words, not genre words.","Description starts with a hook line, then 3-5 proof points.","A+ content or editorial review if you have them.","Related Short Read planned so this is a catalog, not a one-off."].forEach(function(t){
+   var d=document.createElement("div");d.className="check";
+   var i=document.createElement("input");i.type="checkbox";
+   d.appendChild(i);var sp=document.createElement("span");sp.textContent=t;d.appendChild(sp);
+   i.checked=!!st["chk_"+t.slice(0,12)];
+   i.onchange=function(){st["chk_"+t.slice(0,12)]=i.checked?"1":"";save()};
+   $("checklist").appendChild(d);
+ });
+}
+function onType(){
+ var f=st.ftype==="Fiction";
+ $("nfblock").className=f?"hidden":"";
+ $("fblock").className=f?"":"hidden";
+}
+function yn(v,label){return v?label:"(not filled in yet)"}
+function buildP1(){
+ var b=band(),f=st.ftype==="Fiction";
+ var p1="SUPER PROMPT #1: MY SHORT READS MARKET RESEARCHER\n\n";
+ p1+="You are a careful Kindle market researcher. Your job today is NOT to invent a book. Your job is to study the evidence I give you and produce a generator-ready research brief that a second prompt will use to create a complete Kindle Short Read.\n\n";
+ p1+="THE PROJECT\n";
+ p1+="- Format: Amazon Kindle Short Read, reading band: "+b.n+" (~"+b.w+" words, "+b.p+"), typically "+b.c+" chapters plus front and back matter.\n";
+ p1+="- Type: "+(f?"short FICTION":"focused practical NONFICTION")+".\n";
+ p1+="- Genre or subject: "+yn(st.genre,'"'+st.genre+'"')+".\n";
+ p1+="- Target reader: "+yn(st.reader,'"'+st.reader+'"')+".\n\n";
+ p1+="EVIDENCE RULES\n";
+ p1+="1. I will give you one comparable Amazon book (listing details and written reviews). Use it ONLY as a reader-experience reference. Do not reuse its title, characters, distinctive terms, structure, or any distinctive creative element. Develop a new, original direction.\n";
+ p1+="2. Work only from the evidence I supply. Do not pretend to browse Amazon. If the evidence is thin, say what is missing and ask me for more.\n";
+ p1+="3. Give balanced weight to positive and negative reviews. Negative reviews are the most valuable: they list execution problems to avoid.\n\n";
+ p1+="DIRECTION CHOICES I HAVE ALREADY MADE\n";
+ if(f){
+  p1+="- Central conflict: "+yn(st.fconflict,'"'+st.fconflict+'"')+".\n";
+  p1+="- Ending feel: "+yn(st.ending,st.ending)+".\n";
+  p1+="- Point of view: "+yn(st.pov,st.pov)+".\n";
+ } else {
+  p1+="- The ONE problem solved: "+yn(st.nfproblem,'"'+st.nfproblem+'"')+".\n";
+  p1+="- The ONE promised result: "+yn(st.nfresult,'"'+st.nfresult+'"')+".\n";
+ }
+ p1+="- Tone: "+yn(st.tone,'"'+st.tone+'"')+".\n";
+ p1+="- Must avoid (from reader complaints): "+yn(st.avoid,'"'+st.avoid+'"')+".\n\n";
+ p1+="PROCESS: ask me for the comparable book evidence first. Then:\n";
+ p1+="Step 1 - READ THE EVIDENCE. List what readers clearly appreciated, repeated execution problems, conflicting preferences, and the reading experience the fans seem to want. Quote or paraphrase the reviews as evidence.\n";
+ p1+="Step 2 - TRANSLATE SIGNALS INTO OPPORTUNITY. Turn each signal into a concrete choice for a NEW book: what to keep doing, what to do better, which pocket of readers is underserved.\n";
+ p1+="Step 3 - PROPOSE 3 DIRECTIONS. For each: one-line premise, exact reader, promise/result, why it fits a "+b.n+" Short Read, and its main risk. Mark your recommended one.\n";
+ p1+="Step 4 - WAIT. Show me the directions and ask me to pick one (or adjust). Do not continue until I choose.\n";
+ p1+="Step 5 - PRODUCE THE GENERATOR-READY BRIEF for the direction I pick, in exactly this format:\n\n";
+ p1+="--- GENERATOR-READY BRIEF ---\n";
+ p1+="PROJECT: "+(f?"Fiction":"Nonfiction")+" Short Read, "+b.n+" band (~"+b.w+" words).\n";
+ p1+="GENRE/SUBJECT: ...\nREADER: one paragraph, specific.\n";
+ p1+="PREMISE (fiction) or PROMISE (nonfiction): one sentence, concrete.\n";
+ p1+="WHY THIS WINS: 3 bullets grounded in the review evidence.\n";
+ p1+="MUST INCLUDE: 5-8 bullets.\nMUST AVOID: 4-6 bullets drawn from negative reviews.\n";
+ p1+="STRUCTURE TARGET: about "+b.c+" chapters, suggested chapter roles one line each.\n";
+ p1+="TONE: ... LENGTH TARGET: "+b.w+" words.\n";
+ p1+="TITLE DIRECTIONS: 5 candidate title + subtitle pairs.\n";
+ p1+="OPENING HOOK: one paragraph that earns the next paragraph.\n";
+ p1+="--- END BRIEF ---\n\n";
+ p1+="Finally, print the brief and ask me to copy it for the manuscript stage. Remember: research only today. You are not writing the book.\n";
+ return p1;
+}
+function buildP2(){
+ var b=band(),f=st.ftype==="Fiction";
+ var p2="SUPER PROMPT #2: MY SHORT READS MANUSCRIPT GENERATOR\n\n";
+ p2+="You are a complete Kindle Short Read production studio. You will turn the research brief I paste into a finished, submission-ready manuscript. Follow the stages in order and stop where told.\n\n";
+ p2+="INPUT 1 - RESEARCH BRIEF (I will paste it when you ask): it is the controlling document. Where your judgment differs from the brief, the brief wins.\n\n";
+ p2+="PROJECT FACTS\n";
+ p2+="- Format: Kindle Short Read, "+b.n+" band (~"+b.w+" words, "+b.p+").\n";
+ p2+="- Type: "+(f?"Fiction":"Practical nonfiction")+".\n";
+ p2+="- Working title: "+yn(st.bktitle,'"'+st.bktitle+'" (may improve it and show alternatives)')+".\n";
+ p2+="- Author / pen name for the title page: "+yn(st.author,'"'+st.author+'"')+".\n";
+ p2+="- KDP Select: "+yn(st.kdp,st.kdp)+".\n";
+ p2+="- Chapter count: "+yn(st.chapters,st.chapters+" chapters")+".\n\n";
+ p2+="STAGE A - OUTLINE FIRST. When I paste the brief, create the complete chapter-by-chapter outline:\n";
+ p2+=(f?"For fiction: each chapter lists its scene purpose, POV, what changes, and how it moves toward the ending. Name the climax and resolution chapters explicitly.\n":"For nonfiction: each chapter lists the reader question it answers, the method or steps it delivers, and the takeaway action.\n");
+ p2+="Show the outline and STOP. Ask for my approval or changes. Do not write prose until I explicitly approve.\n\n";
+ p2+="STAGE B - PUBLISHING DETAILS. After approval, ask me only for anything still missing (title page details, copyright name, dedication). Then confirm the final plan in 5 lines or fewer.\n\n";
+ p2+="STAGE C - WRITE THE MANUSCRIPT. Write the complete book in one continuous effort:\n";
+ p2+="- Front matter: title page, copyright page, dedication (optional), Contents.\n";
+ p2+="- Every chapter written in full at professional quality, in the tone the brief specifies. No placeholder text, no summaries of what you would write, no meta-commentary.\n";
+ p2+="- Track your word count as you go and keep the total inside "+b.w+" words. If a chapter runs long, tighten it rather than padding others.\n";
+ p2+=(f?"- Keep characters, timeline and facts consistent; resolve every planted element; land the "+(st.ending||"chosen")+" ending the brief promises.\n":"- Every claim actionable, every step concrete, no filler; end with a results recap and one clear next step for the reader.\n");
+ p2+="- Back matter: a short About/Note section and, if the brief supports it, a pointer to the next related read.\n\n";
+ p2+="STAGE D - ASSEMBLE AND VALIDATE THE DOCX. Create one complete Word file (.docx) containing: approved title page, copyright page, Contents, all chapters with headings, and approved optional matter. Then validate it before handing it over: report the chapter list, the total word count against the "+b.w+" target, confirm every Contents entry matches a real heading, and confirm the file opens cleanly. Name the file like Title_BookManuscript.docx.\n\n";
+ p2+="RULES: the brief controls content. I approve the outline. You never skip the outline-approval checkpoint. If you hit the response length limit mid-book, tell me exactly where you stopped and continue on my signal from that exact point.\n";
+ return p2;
+}
+function render(){
+ document.querySelectorAll(".step").forEach(function(el){el.className="step"+(Number(el.dataset.s)===s?"":" hidden")});
+ $("prog").style.width=(s/(STEPS-1)*100)+"%";
+ $("stepnum").textContent="Step "+(s+1)+" of "+STEPS;
+ $("prevb").disabled=s===0;
+ $("nextb").textContent=s===STEPS-1?"Done":"Next";
+ if(s===4)$("p1out").value=buildP1();
+ if(s===7)$("p2out").value=buildP2();
+ if(s===5)$("brief").value=st.brief;
+}
+function copyText(t,label){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(label+" copied")},function(){fallback()})}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(label+" copied")}catch(e){toast("Select and copy manually")}document.body.removeChild(ta)}
+}
+function dl(name,text){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click();toast("Downloaded "+name)}
+$("nextb").onclick=function(){
+ ["band","ftype","genre","reader","compbook","reviews","nfproblem","nfresult","fconflict","ending","pov","tone","avoid","bktitle","author","kdp","chapters"].forEach(function(k){var el=$(k);if(el)st[k]=el.value});
+ st.brief=$("brief").value;
+ if(s===0&&!st.band)st.band="30";
+ save();
+ if(s<STEPS-1){s++;render()}else{toast("Project saved. Good luck with the launch!")}
+};
+$("prevb").onclick=function(){if(s>0){s--;render()}};
+["genre","reader","compbook","reviews","nfproblem","nfresult","fconflict","tone","avoid","brief","bktitle","author","chapters"].forEach(function(k){var el=$(k);el.addEventListener("input",function(){st[k]=el.value;save()})});
+$("copy1").onclick=function(){copyText(buildP1(),"Prompt 1")};
+$("copy2").onclick=function(){copyText(buildP2(),"Prompt 2")};
+$("dl1").onclick=function(){dl("short-reads-research-prompt.txt",buildP1())};
+$("dl2").onclick=function(){dl("short-reads-manuscript-prompt.txt",buildP2())};
+$("dlall").onclick=function(){
+ var out="SHORT READS STUDIO - PROJECT EXPORT\n\n=== YOUR CHOICES ===\n";
+ KEYS.forEach(function(k){if(k!=="brief")out+=k+": "+(st[k]||"-")+"\n"});
+ out+="\n=== RESEARCH BRIEF ===\n"+(st.brief||"-")+"\n\n=== SUPER PROMPT 1 ===\n"+buildP1()+"\n\n=== SUPER PROMPT 2 ===\n"+buildP2()+"\n";
+ dl("short-reads-project.txt",out);
+};
+$("filebtn").onclick=function(){$("materialFile").click()};
+$("materialFile").onchange=function(e){
+ var f=e.target.files[0];if(!f)return;
+ if(f.size>200000){toast("File too large (200k max)");return}
+ $("fname").textContent=f.name+" ("+Math.round(f.size/1024)+" KB)";
+ var r=new FileReader();
+ r.onload=function(){var cur=$("reviews").value;$("reviews").value=(cur?cur+"\n\n":"")+r.responseText;st.reviews=$("reviews").value;save();toast("File added to reviews")};
+ r.readAsText(f);
+};
+buildStatic();render();
+})();
+</script>
+</body>
+</html>
