@@ -58,6 +58,7 @@
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
   .foot{margin-top:26px; color:var(--muted); font-size:12px; text-align:center;}
   .hint{font-size:12px; color:var(--muted); margin-top:4px;}
+  .filerow{display:flex; gap:8px; align-items:center; margin-top:6px; flex-wrap:wrap;}
 </style>
 </head>
 <body>
@@ -116,6 +117,11 @@
         </div>
         <label for="material">Existing material to include (optional)</label>
         <textarea id="material" placeholder="Paste notes, an outline, brand copy, data, anything the AI should work from"></textarea>
+        <div class="filerow">
+          <input type="file" id="materialFile" accept=".txt,.md,.csv,.json,text/plain" hidden>
+          <button type="button" class="btn ghost mini" id="materialFileBtn">Add a file (.txt, .md, .csv)</button>
+          <span id="materialFileName" class="hint"></span>
+        </div>
         <label for="include">Must include (one per line, optional)</label>
         <textarea id="include" style="min-height:56px;" placeholder="A chapter on tools&#10;A 30-day action plan"></textarea>
         <label for="avoid">Avoid (optional)</label>
@@ -301,6 +307,10 @@ function renderLib(){
     ul.appendChild(li);
   });
 }
+
+const mf=$("materialFile");
+$("materialFileBtn").addEventListener("click",()=>mf.click());
+mf.addEventListener("change",()=>{const f=mf.files&&mf.files[0];if(!f)return;if(f.size>200000){toast("File too large (200k max)");return;}const r=new FileReader();r.onload=()=>{$("material").value=String(r.result||"");$("materialFileName").textContent=f.name+" loaded";updateLive();saveState();toast(f.name+" added to source material");};r.onerror=()=>toast("Could not read that file");r.readAsText(f);});
 
 document.querySelectorAll("input,textarea,select").forEach(el=>el.addEventListener("input",()=>{updateLive();saveState();}));
 loadState();updateLive();renderLib();
