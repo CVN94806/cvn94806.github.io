@@ -58,6 +58,7 @@ a{color:var(--acc)}
 <div class="stepnum" id="stepnum"></div>
 <div id="stage"></div>
 <div class="foot">Book Series Studio &middot; works offline &middot; your data stays in this browser</div>
+<div style="text-align:center;margin-top:10px"><button class="btn ghost mini" onclick="restartAll()">Clear &amp; restart</button></div>
 </div>
 <script>
 var NAMES=['Start','Series setup','Your material','Direction','Series bible','Bible check-in','Series arc','Arc check-in','Write the books','Launch & export'];
@@ -145,6 +146,7 @@ document.getElementById('stage').innerHTML=html+nav;
 window.scrollTo(0,0);}
 function next(){if(S.step===1&&!S.idea.trim()){alert('Give your series an idea first, even a rough one.');return;}S.step++;save();render();}
 function prev(){if(S.step>0){S.step--;save();render();}}
+function restartAll(){if(!confirm('Clear everything and start over? Your saved series idea, material and prompts will be erased.'))return;try{localStorage.removeItem('bss_v1');}catch(e){}location.reload();}
 render();
 </script>
 </body>
