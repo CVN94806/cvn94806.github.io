@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Series Studio</title>
+<style>
+:root{--bg:#0d0f1a;--card:#161a2e;--card2:#1c2140;--line:#2a3055;--txt:#e8eaf6;--dim:#9aa3c7;--acc:#ffb547;--acc2:#7c5cff;--ok:#4ade80;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;padding-bottom:90px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{text-align:center;padding:28px 12px 8px}
+h1{font-size:1.7em;background:linear-gradient(90deg,var(--acc),#ff8a5c,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--dim);margin-top:6px;font-size:.95em}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:18px 0 6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.stepnum{color:var(--dim);font-size:.85em;text-align:center;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:1.15em;margin-bottom:4px}
+.card p.hint{color:var(--dim);font-size:.9em;margin-bottom:12px}
+label{display:block;font-size:.85em;color:var(--dim);margin:12px 0 4px}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:1em;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+textarea.big{min-height:200px}
+textarea.out{min-height:230px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;white-space:pre-wrap}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc2);border-color:var(--acc2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--dim);cursor:pointer;font-size:.9em}
+.chip.on{background:linear-gradient(90deg,var(--acc),#ff8a5c);color:#1a1206;border-color:transparent;font-weight:600}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--acc),#ff8a5c);color:#1a1206;font-weight:700;border:0;border-radius:10px;padding:13px 22px;font-size:1em;cursor:pointer;font-family:inherit}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+.btn.mini{padding:8px 14px;font-size:.85em;border-radius:8px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:6px}
+.nav .sp{flex:1}
+ul.feats{margin:10px 0 0 18px;color:var(--dim);font-size:.95em}
+ul.feats li{margin:6px 0}
+.hero{font-size:1.02em;margin-bottom:10px}
+.box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.92em;color:var(--dim);margin-top:10px}
+.box b{color:var(--txt)}
+.check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.95em;cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{margin-top:4px;accent-color:var(--acc)}
+.check.done span{color:var(--dim);text-decoration:line-through}
+.up{display:block;background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--dim);cursor:pointer;font-size:.92em}
+.up input{display:none}
+.foot{text-align:center;color:var(--dim);font-size:.8em;padding:18px 0 6px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Book Series Studio</h1>
+<div class="tag">One idea in. A connected book series out. KDP-ready.</div>
+</header>
+<div class="bar"><i id="pbar"></i></div>
+<div class="stepnum" id="stepnum"></div>
+<div id="stage"></div>
+<div class="foot">Book Series Studio &middot; works offline &middot; your data stays in this browser</div>
+</div>
+<script>
+var NAMES=['Start','Series setup','Your material','Direction','Series bible','Bible check-in','Series arc','Arc check-in','Write the books','Launch & export'];
+var TOTAL=NAMES.length;
+function load(){try{var s=localStorage.getItem('bss_v1');if(s){return JSON.parse(s);}}catch(e){}
+return {step:0,idea:'',genre:'',kind:'Fiction',books:'6',reader:'',pen:'',words:'30000',notes:'',tropes:[],pov:'Third limited',tone:'Emotional and sweeping',ending:'Open-ended',bible:'',arc:'',bookNum:'1',chk:{}};}
+var S=load();
+function save(){try{localStorage.setItem('bss_v1',JSON.stringify(S));}catch(e){}}
+function esc(t){return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function setF(k,v){S[k]=v;save();}
+function togChk(k,el){S.chk[k]=el.checked;save();el.parentNode.className='check'+(el.checked?' done':'');}
+function togTro(t,el){var i=S.tropes.indexOf(t);if(i>-1){S.tropes.splice(i,1);el.className='chip';}else{S.tropes.push(t);el.className='chip on';}save();}
+function pick(k,v,el){S[k]=v;save();var ch=el.parentNode.querySelectorAll('.chip');for(var i=0;i<ch.length;i++){ch[i].className='chip';}el.className='chip on';}
+function doUp(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){S.notes=(S.notes?S.notes+'\n\n':'')+'--- '+f.name+' ---\n'+r.result;save();inp.parentNode.parentNode.innerHTML='<div class="box"><b>Added:</b> '+esc(f.name)+' ('+Math.round(r.result.length/1000)+'k chars) is in your material.</div>';};r.readAsText(f);}
+function copyOut(){var t=document.getElementById('out');t.select();try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}var b=document.getElementById('copyB');if(b){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy prompt';},1500);}}
+function download(){var txt=buildExport();var a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);a.download='book-series-studio-project.txt';document.body.appendChild(a);a.click();a.remove();}
+function buildExport(){var n='\n\n========================================\n\n';
+var out='BOOK SERIES STUDIO - PROJECT FILE\nSeries: '+S.idea+'\n';
+out+=n+'SERIES SETUP\nIdea: '+S.idea+'\nFormat: '+S.kind+'\nGenre: '+S.genre+'\nReader: '+S.reader+'\nPen name: '+S.pen+'\nBooks in series: '+S.books+'\nWords per book: '+S.words+'\nPOV: '+S.pov+'\nTone: '+S.tone+'\nStory engines: '+S.tropes.join(', ')+'\nSeries ending: '+S.ending;
+if(S.notes)out+=n+'YOUR MATERIAL\n'+S.notes;
+out+=n+'PROMPT 1 - SERIES BIBLE\n'+p1();
+if(S.bible)out+=n+'SERIES BIBLE (from your AI)\n'+S.bible;
+out+=n+'PROMPT 2 - SERIES ARC\n'+p2();
+if(S.arc)out+=n+'SERIES ARC (from your AI)\n'+S.arc;
+out+=n+'PROMPT 3 - BOOK WRITER\n'+p3();
+out+=n+'PROMPT 4 - METADATA & COVER KIT\n'+p4();
+out+=n+'KDP LAUNCH CHECKLIST\n'+checklistText();
+return out;}
+function checklistText(){return ['Set up your KDP account, bank and tax info','Format each manuscript: margins, TOC, front and back matter','Create the matched cover set from the cover brief','Group all books as a Series inside KDP','Write the series-page copy from the metadata kit','Price Book 1 low (0.99 to 2.99) and ladder the rest','Publish at least Books 1-3 before you promote','Put the Continue-the-series page at the end of every book','Set up an Author Central page under your pen name','Release the rest 2-4 weeks apart','Track page reads and royalties monthly'].map(function(x){return '[ ] '+x;}).join('\n');}
+function p1(){return "You are a professional series developer and continuity editor working for a "+(S.pen||"pen-name")+" author publishing on Amazon KDP.\n\nSERIES IDEA (from the author):\n"+S.idea+"\n\nSERIES FACTS:\n- Format: "+S.kind+"\n- Genre / niche: "+(S.genre||"author to choose")+"\n- Reader: "+(S.reader||"general readers of this genre")+"\n- Number of books in the series: "+S.books+"\n- Target length per book: about "+S.words+" words\n- Point of view: "+S.pov+"\n- Tone: "+S.tone+"\n- Recurring story engines to lean on: "+(S.tropes.length?S.tropes.join(", "):"the strongest conventions of the genre")+"\n- Series ending: "+S.ending+(S.notes?"\n\nMATERIAL FROM THE AUTHOR (use it, do not contradict it):\n"+S.notes:"")+"\n\nYOUR TASK: Write the SERIES BIBLE for this series. This is the master reference document every future book must obey. Produce it in clean markdown with these sections:\n\n1. SERIES PROMISE: what the series is about in 3 sentences, who it is for, and the emotional payoff a reader gets from finishing the whole shelf.\n2. CAST: every recurring character: full name, age, role in the series, what they want, their flaw, the secret they keep, and a one-line voice note for how they talk. 6 to 10 characters.\n3. RELATIONSHIPS: who loves, resents, protects, or hides things from whom, and how those bonds shift across the series.\n4. WORLD & SETTINGS: every named location with 2 or 3 sensory details each, plus any rules of the world that must never be broken. For non-fiction: the framework, method, or belief system the series teaches.\n5. MASTER TIMELINE: the calendar of events, dated, from before Book 1 to past the final book. Include seasons, birthdays, and gaps.\n6. CONTINUITY RULES: hard facts that must never drift: spellings, ages, eye and hair colors, jobs, pets, vehicles, town layout. State them as a checklist.\n7. RUNNING THREADS: the 3 to 5 open questions that carry across multiple books, and the book where each one resolves.\n8. STYLE GUIDE: sentence rhythm, banned words, chapter length, chapter naming, and how each chapter should end to keep pages turning.\n\nBe specific and decisive: real names, real dates, real details. No placeholders, no TBD. Do not write any chapters yet.";}
+function p2(){return "You are a series architect. Using the SERIES BIBLE below, plan the complete arc of a "+S.books+"-book "+S.kind.toLowerCase()+" series.\n\nSERIES BIBLE:\n"+S.bible+"\n\nSERIES FACTS: about "+S.words+" words per book; point of view "+S.pov+"; tone "+S.tone+"; series ending: "+S.ending+".\n\nYOUR TASK: produce the book-by-book plan in markdown. For EACH book give:\n- WORKING TITLE and a one-line logline\n- MAIN CONFLICT: the problem of this book, separate from the series problem\n- SERIES PROGRESS: which running thread or threads it advances, and what new truth it reveals\n- SUBPLOTS: two smaller lines that braid through the book\n- CLIFFHANGER: exactly how the final chapter ends and the question it leaves open. Except the final book, which resolves everything per the ending plan.\n- WHAT CANNOT HAPPEN: 2 or 3 continuity guardrails from the bible this book must respect.\n\nRules: Book 1 must satisfy on its own while leaving one thread open. No book repeats another book's central conflict. Stakes escalate book over book. The final book pays off every running thread from the bible.";}
+function p3(){var n=S.bookNum;return "You are the author writing Book "+n+" of the series. Write it to publishable standard, chapter by chapter.\n\nSERIES BIBLE (obey every fact):\n"+S.bible+"\n\nSERIES ARC (find the plan for Book "+n+" and follow it):\n"+S.arc+"\n\nASSIGNMENT:\n- Write Book "+n+" in full: target about "+S.words+" words, chapters of 1,500 to 2,500 words, numbered, each ending on a pull: a question, a turn, or a line of dialogue that demands the next chapter.\n- Open with a hook scene already in motion, not weather, not waking up.\n- Follow the MAIN CONFLICT and SUBPLOTS for this book exactly, and advance the SERIES PROGRESS threads as planned.\n- Obey every CONTINUITY RULE in the bible: names, ages, spellings, dates, and the master timeline never drift.\n- Close the book on the CLIFFHANGER from the arc plan.\n- Include front matter (title page placeholder, copyright placeholder) and end matter: a short 'Continue the series' page teasing the next book in two sentences.\n\nDELIVERY: write 3 chapters per reply, then stop and write NEXT?. I will reply NEXT to continue. Never summarize a chapter instead of writing it. Prose only, in the voice the style guide sets.";}
+function p4(){return "You are a KDP launch strategist. Using the series bible and arc below, produce the complete metadata kit.\n\nSERIES BIBLE:\n"+S.bible+"\n\nSERIES ARC:\n"+S.arc+"\n\nProduce in markdown, for EACH of the "+S.books+" books:\n1. FINAL TITLE: 3 options each, series-brandable. Book 1 gets titled so the series name reads well on it.\n2. SERIES NAME: one series name, used on every cover and listing.\n3. BLURB: about 150 words for the Amazon listing. Hook in the first line, clear stakes, and a last line that pushes the click.\n4. 7 BACKEND KEYWORDS: phrases real buyers type, no repeats between books, no keyword stuffing.\n5. 2 CATEGORIES: specific Amazon browse paths per book.\n6. PRICING: launch price for Book 1 and the price ladder across the series.\n\nThen ONE section for the whole series:\n7. MATCHED COVER BRIEF: palette with exact hex codes, a typography pairing, one repeating motif, and a layout grid (title zone, author zone, motif placement) so any designer or AI image tool can produce covers that clearly read as one set. Add a one-line note per cover on which element changes per book.\n8. LAUNCH PLAN: release cadence, how many books to have live before promoting Book 1, and the free or discount window for Book 1.";}
+function s0(){return '<div class="card"><h2>Build a book series, not a lottery ticket</h2><p class="hero">Standalone books sell once. A connected series turns one reader into several royalties: every book you add makes every book before it earn again. This studio walks you from one idea to a full shelf: bible, arc, books, metadata, and launch.</p><ul class="feats"><li><b>Series Bible</b> prompt: cast, world, timeline, continuity rules</li><li><b>Series Arc</b> prompt: every book planned, cliffhangers built in</li><li><b>Book Writer</b> prompts: full-length books, chapter by chapter</li><li><b>Metadata Kit</b> prompt: titles, blurbs, keywords, matched cover brief</li><li><b>KDP launch checklist</b> and a one-file project export</li></ul><div class="box"><b>How it works:</b> each prompt step hands you a copy-paste prompt for your AI chat (ChatGPT, Claude, Gemini). You paste the answer back here so the next step builds on it. Nothing leaves your browser.</div></div>';}
+function s1(){return '<div class="card"><h2>Series setup</h2><p class="hint">One idea is enough. Specifics make it better.</p><label>Your series idea (one or two sentences)</label><textarea id="f_idea" placeholder="A small-town detective series where the detective is hiding a secret from her own past." oninput="setF(\'idea\',this.value)">'+esc(S.idea)+'</textarea><div class="row"><div><label>Format</label><select onchange="setF(\'kind\',this.value)"><option'+sel(S.kind,'Fiction')+'>Fiction</option><option'+sel(S.kind,'Non-fiction')+'>Non-fiction</option></select></div><div><label>Books in the series</label><select id="f_books" onchange="setF(\'books\',this.value)">'+bookOpts()+'</select></div></div><label>Genre or niche</label><input type="text" id="f_genre" value="'+esc(S.genre)+'" placeholder="cozy mystery, small-town romance, devotional, self-help..." oninput="setF(\'genre\',this.value)"><label>Who is it for?</label><input type="text" id="f_reader" value="'+esc(S.reader)+'" placeholder="readers who binge Hallmark-style mysteries" oninput="setF(\'reader\',this.value)"><div class="row"><div><label>Pen name (optional)</label><input type="text" id="f_pen" value="'+esc(S.pen)+'" placeholder="e.g. A. J. Rivers" oninput="setF(\'pen\',this.value)"></div><div><label>Words per book</label><input type="number" id="f_words" value="'+esc(S.words)+'" min="5000" max="120000" step="1000" oninput="setF(\'words\',this.value)"></div></div></div>';}
+function sel(a,b){return a===b?' selected':'';}
+function bookOpts(){var o='';for(var i=3;i<=12;i++){o+='<option'+sel(String(S.books),String(i))+'>'+i+'</option>';}return o;}
+function s2(){return '<div class="card"><h2>Your material</h2><p class="hint">Already have notes, character sketches, or a draft? Add them here and every prompt will build on them.</p><label class="up"><input type="file" accept=".txt,.md,.csv" onchange="doUp(this)"><span>Tap to add a file (.txt, .md, .csv)</span></label><label>Or paste notes</label><textarea class="big" placeholder="Characters, setting ideas, things that must happen..." oninput="setF(\'notes\',this.value)">'+esc(S.notes)+'</textarea><div class="box">Optional. Skip ahead if you are starting from scratch.</div></div>';}
+var TROPS=['Found family','Enemies to lovers','Second chance','Small town','Hidden identity','Dark secret','Revenge','Reluctant hero','Slow burn','Family saga','Amateur sleuth','Fish out of water','Rags to riches','Fated mates','Best friends to lovers','Cozy craft business'];
+function s3(){var tc='';for(var i=0;i<TROPS.length;i++){tc+='<span class="chip'+(S.tropes.indexOf(TROPS[i])>-1?' on':'')+'" onclick="togTro(\''+TROPS[i]+'\',this)">'+TROPS[i]+'</span>';}
+return '<div class="card"><h2>Direction</h2><p class="hint">Pick the story engines your series will lean on, then set the voice.</p><label>Story engines (pick any)</label><div class="chips">'+tc+'</div><label>Point of view</label><div class="chips">'+chips3('pov',['First person','Third limited','Third omniscient','Alternating POV'])+'</div><label>Tone</label><div class="chips">'+chips3('tone',['Cozy and warm','Dark and gritty','Witty and light','Emotional and sweeping','Suspenseful','Uplifting'])+'</div><label>How does the series end?</label><div class="chips">'+chips3('ending',['Open-ended: more books later','Closed: clean finale','Trilogy-style arcs'])+'</div></div>';}
+function chips3(k,arr){var h='';for(var i=0;i<arr.length;i++){h+='<span class="chip'+(S[k]===arr[i]?' on':'')+'" onclick="pick(\''+k+'\',\''+arr[i]+'\',this)">'+arr[i]+'</span>';}return h;}
+function s4(){return '<div class="card"><h2>Prompt 1: the Series Bible</h2><p class="hint">Paste this into your AI chat. The bible it returns is the master document every book obeys.</p><button class="btn mini ghost" id="gen1" onclick="genP(1)">Generate prompt</button><textarea class="out" id="out" placeholder="Tap Generate prompt, then copy it into ChatGPT, Claude or Gemini..." oninput="setF(\'p1\',this.value)">'+esc(S.p1||'')+'</textarea><button class="btn mini ghost" id="copyB" onclick="copyOut()">Copy prompt</button><div class="box">When the AI answers, copy the whole bible. You will paste it on the next screen.</div></div>';}
+function s5(){return '<div class="card"><h2>Paste your Series Bible</h2><p class="hint">Paste what your AI wrote. The arc planner and every book prompt build on it.</p><textarea class="big" placeholder="Paste the full series bible here..." oninput="setF(\'bible\',this.value)">'+esc(S.bible)+'</textarea><div class="box">Read it once for real names and dates. Fix anything you dislike here and every later step inherits the fix.</div></div>';}
+function s6(){return '<div class="card"><h2>Prompt 2: the Series Arc</h2><p class="hint">This plans every book: conflict, progress, cliffhanger. It uses your bible automatically.</p>'+(S.bible?'':'<div class="box" style="border-color:#ffb547">No bible pasted yet. You can still run this prompt, but pasting the bible first makes it far stronger.</div>')+'<button class="btn mini ghost" id="gen2" onclick="genP(2)">Generate prompt</button><textarea class="out" id="out" placeholder="Tap Generate prompt..." oninput="setF(\'p2\',this.value)">'+esc(S.p2||'')+'</textarea><button class="btn mini ghost" onclick="copyOut()">Copy prompt</button></div>';}
+function s7(){return '<div class="card"><h2>Paste your Series Arc</h2><p class="hint">The book-by-book plan your AI returned.</p><textarea class="big" placeholder="Paste the full arc plan here..." oninput="setF(\'arc\',this.value)">'+esc(S.arc)+'</textarea></div>';}
+function s8(){var o='';for(var i=1;i<=parseInt(S.books);i++){o+='<option'+sel(String(S.bookNum),String(i))+'>Book '+i+'</option>';}
+return '<div class="card"><h2>Prompt 3: write the books</h2><p class="hint">One prompt per book. It obeys the bible, follows the arc, and delivers chapters in batches so nothing gets skipped.</p><label>Which book are you writing?</label><select onchange="setF(\'bookNum\',this.value);genP(3)">'+o+'</select><button class="btn mini ghost" onclick="genP(3)">Generate prompt</button><textarea class="out" id="out" placeholder="Tap Generate prompt..." oninput="setF(\'p3\',this.value)">'+esc(S.p3||'')+'</textarea><button class="btn mini ghost" onclick="copyOut()">Copy prompt</button><div class="box"><b>In the chat:</b> it writes 3 chapters, then pauses. Reply NEXT to keep it going until the book is done. Start a fresh chat for each book and paste the bible and arc in every time; that keeps every book consistent.</div></div>';}
+function s9(){var items=[['k1','Set up your KDP account, bank and tax info'],['k2','Format each manuscript: margins, TOC, front and back matter'],['k3','Create the matched cover set from the cover brief'],['k4','Group all books as a Series inside KDP'],['k5','Write the series-page copy from the metadata kit'],['k6','Price Book 1 low (0.99 to 2.99) and ladder the rest'],['k7','Publish at least Books 1-3 before you promote'],['k8','Put the Continue-the-series page at the end of every book'],['k9','Set up an Author Central page under your pen name'],['k10','Release the rest 2 to 4 weeks apart'],['k11','Track page reads and royalties monthly']];
+var h='';for(var i=0;i<items.length;i++){var c=S.chk[items[i][0]]?' checked':'';h+='<label class="check'+(c?' done':'')+'"><input type="checkbox"'+c+' onchange="togChk(\''+items[i][0]+'\',this)"><span>'+items[i][1]+'</span></label>';}
+return '<div class="card"><h2>Prompt 4: metadata & covers</h2><p class="hint">Titles, blurbs, keywords, categories, the matched cover brief, and your launch plan.</p><button class="btn mini ghost" onclick="genP(4)">Generate prompt</button><textarea class="out" id="out" placeholder="Tap Generate prompt..." oninput="setF(\'p4\',this.value)">'+esc(S.p4||'')+'</textarea><button class="btn mini ghost" onclick="copyOut()">Copy prompt</button></div><div class="card"><h2>KDP launch checklist</h2><p class="hint">The order that works. Check them off as you go.</p>'+h+'</div><div class="card"><h2>Export your project</h2><p class="hint">Everything: setup, prompts, your bible and arc, and the checklist, in one file.</p><button class="btn" onclick="download()">Download project file (.txt)</button></div>';}
+function genP(n){var v=n===1?p1():n===2?p2():n===3?p3():p4();S['p'+n]=v;save();var t=document.getElementById('out');if(t){t.value=v;t.scrollTop=0;}}
+function render(){var st=S.step;if(st<0)st=0;if(st>TOTAL-1)st=TOTAL-1;S.step=st;save();
+document.getElementById('pbar').style.width=Math.round(st/(TOTAL-1)*100)+'%';
+document.getElementById('stepnum').textContent='Step '+(st+1)+' of '+TOTAL+' \u00b7 '+NAMES[st];
+var html=st===0?s0():st===1?s1():st===2?s2():st===3?s3():st===4?s4():st===5?s5():st===6?s6():st===7?s7():st===8?s8():s9();
+var nav='<div class="nav">'+(st>0?'<button class="btn ghost" onclick="prev()">Back</button>':'<span></span>')+'<span class="sp"></span>'+(st<TOTAL-1?'<button class="btn" onclick="next()">'+(st===0?'Get started':'Next')+'</button>':'')+'</div>';
+document.getElementById('stage').innerHTML=html+nav;
+window.scrollTo(0,0);}
+function next(){if(S.step===1&&!S.idea.trim()){alert('Give your series an idea first, even a rough one.');return;}S.step++;save();render();}
+function prev(){if(S.step>0){S.step--;save();render();}}
+render();
+</script>
+</body>
+</html>
